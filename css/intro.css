@@ -1,0 +1,280 @@
+/* ==========================================================
+   Intro "Revelado": tira de negativos → hoja de contactos →
+   cuadro elegido → revelado → marca. La arma js/intro.js.
+   ========================================================== */
+
+html.intro-activa { overflow: hidden; }
+
+.intro {
+    --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+    color: #f4f0ff;
+    background:
+        radial-gradient(ellipse 55% 55% at 18% 15%, rgba(112, 36, 190, 0.28), transparent 70%),
+        radial-gradient(ellipse 50% 50% at 88% 45%, rgba(146, 64, 230, 0.2), transparent 70%),
+        radial-gradient(ellipse 45% 45% at 50% 105%, rgba(186, 140, 255, 0.12), transparent 70%),
+        #06040b;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.intro::after { /* viñeta */
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55));
+    z-index: 6;
+}
+
+/* ---------- visor: textos y esquinas ---------- */
+.intro-hud {
+    position: absolute;
+    top: clamp(18px, 4.5vh, 40px);
+    left: clamp(24px, 4vw, 56px);
+    right: clamp(24px, 4vw, 56px);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font: 500 clamp(9px, 1vw, 12px)/1 var(--mono);
+    letter-spacing: 0.14em;
+    color: rgba(228, 218, 255, 0.78);
+    z-index: 7;
+    pointer-events: none;
+}
+.intro-rec i {
+    display: inline-block;
+    width: 0.65em;
+    height: 0.65em;
+    margin-right: 0.7em;
+    border-radius: 50%;
+    background: #9b5cf0;
+    box-shadow: 0 0 10px #9b5cf0;
+    animation: intro-rec 1s steps(1) infinite;
+}
+@keyframes intro-rec { 50% { opacity: 0.15; } }
+.intro-estado { text-align: right; transition: opacity 0.25s; }
+
+.intro-esq {
+    position: absolute;
+    width: clamp(16px, 2.4vw, 28px);
+    height: clamp(16px, 2.4vw, 28px);
+    border: 0 solid rgba(214, 200, 255, 0.55);
+    z-index: 7;
+    pointer-events: none;
+}
+.intro-esq.e1 { top: 14px; left: 14px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.intro-esq.e2 { top: 14px; right: 14px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.intro-esq.e3 { bottom: 14px; left: 14px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.intro-esq.e4 { bottom: 14px; right: 14px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* ---------- 1. tira de negativos ---------- */
+.intro-tira {
+    --alto: min(27vh, 36vw);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    translate: 0 -50%;
+    padding: calc(var(--alto) * 0.16) 0;
+    background: #0b0714;
+    opacity: 0;
+}
+.intro-tira::before,
+.intro-tira::after { /* perforaciones */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(var(--alto) * 0.07);
+    background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(232, 224, 255, 0.16) 14px 26px, transparent 26px 34px);
+    border-radius: 2px;
+}
+.intro-tira::before { top: calc(var(--alto) * 0.045); }
+.intro-tira::after { bottom: calc(var(--alto) * 0.045); }
+.intro-cinta {
+    display: flex;
+    gap: calc(var(--alto) * 0.12);
+    width: max-content;
+    padding-left: 6vw;
+    will-change: transform;
+}
+.intro-cinta figure { position: relative; margin: 0; }
+.intro-cinta img {
+    display: block;
+    height: var(--alto);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 3px;
+}
+.intro-cinta figcaption {
+    position: absolute;
+    left: 2px;
+    bottom: calc(var(--alto) * -0.13);
+    font: 500 clamp(7px, 0.75vw, 10px)/1 var(--mono);
+    letter-spacing: 0.1em;
+    color: rgba(186, 140, 255, 0.6);
+}
+
+/* ---------- 2. hoja de contactos ---------- */
+.intro-hoja {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    translate: -50% -50%;
+    width: min(88vw, 74vh * 16 / 9);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(6px, 1vw, 14px);
+}
+.intro-hoja figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #130c1e;
+    box-shadow: 0 0 0 1px rgba(214, 200, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+}
+.intro-hoja img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro-hoja span {
+    position: absolute;
+    left: 7%;
+    bottom: 8%;
+    padding: 0.35em 0.6em;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.65);
+    font: 600 clamp(7px, 0.8vw, 11px)/1 var(--mono);
+    letter-spacing: 0.06em;
+}
+
+.intro-circulo {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+}
+.intro-circulo ellipse {
+    fill: none;
+    stroke: #9b5cf0;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0 1;
+    filter: drop-shadow(0 0 6px rgba(146, 64, 230, 0.75));
+    vector-effect: non-scaling-stroke;
+}
+
+/* ---------- 3. cuadro elegido y revelado ---------- */
+.intro-foco {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 6px;
+    z-index: 4;
+    display: none;
+}
+.intro-foco img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.intro-flash {
+    position: absolute;
+    inset: 0;
+    background: #ba8cff;
+    mix-blend-mode: screen;
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* ---------- 4. marca ---------- */
+.intro-titulo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+    padding: 0 6vw;
+    z-index: 8;
+    pointer-events: none;
+}
+.intro-titulo > * { opacity: 0; }
+.intro-pastilla {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.55em 1.1em;
+    border-radius: 99px;
+    border: 1px solid rgba(186, 140, 255, 0.3);
+    background: rgba(24, 14, 42, 0.6);
+    font: 600 clamp(9px, 1vw, 12px)/1 var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e4d6ff;
+}
+.intro-pastilla i { width: 6px; height: 6px; border-radius: 50%; background: #9b5cf0; box-shadow: 0 0 8px #9b5cf0; }
+.intro-marca {
+    margin: 0.35em 0 0.12em;
+    font: 700 clamp(40px, 8.4vw, 128px)/1.05 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    text-shadow: 0 0 40px rgba(146, 64, 230, 0.35);
+}
+.intro-marca b {
+    font-weight: inherit;
+    background: linear-gradient(90deg, #e4d6ff, #ba8cff 45%, #9240e6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.intro-linea {
+    width: min(46vw, 420px);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #9b5cf0, transparent);
+    box-shadow: 0 0 12px #9b5cf0;
+}
+.intro-autor {
+    margin-top: 1.3em;
+    font: 600 clamp(10px, 1.15vw, 15px)/1.4 var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.intro-web {
+    margin-top: 0.7em;
+    font: 500 clamp(10px, 1vw, 13px)/1.4 var(--mono);
+    letter-spacing: 0.08em;
+    color: #ba8cff;
+}
+
+/* ---------- botón saltar ---------- */
+.intro-saltar {
+    position: absolute;
+    right: clamp(24px, 4vw, 56px);
+    bottom: clamp(22px, 5vh, 44px);
+    z-index: 9;
+    padding: 0.7em 1.2em;
+    border-radius: 99px;
+    border: 1px solid rgba(214, 200, 255, 0.25);
+    background: rgba(8, 5, 14, 0.55);
+    color: #f4f0ff;
+    font: 600 12px/1 'Inter', system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, border-color 0.2s;
+}
+.intro-saltar:hover { background: rgba(146, 64, 230, 0.35); border-color: #9b5cf0; }
+.intro-saltar:focus-visible { outline: 2px solid #ba8cff; outline-offset: 3px; }
+
+/* ---------- celular vertical ---------- */
+@media (orientation: portrait) {
+    .intro-hoja {
+        width: min(90vw, 70vh * 9 / 16);
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .intro-hoja figure { aspect-ratio: 3 / 4; }
+    .intro-marca { font-size: clamp(30px, 11.5vw, 64px); }
+    .intro-estado { max-width: 55%; }
+}
