@@ -13,7 +13,7 @@ const conMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (!canvas || menosMovimiento) return;
     const ctx = canvas.getContext('2d');
     const hero = canvas.parentElement;
-    const colores = ['186, 140, 255', '155, 92, 240', '109, 40, 217', '228, 214, 255'];
+    const colores = ['150, 160, 255', '120, 92, 240', '72, 62, 214', '214, 220, 255'];
     let ancho, alto, luces = [], visible = true, animando = false;
     const mouse = { x: -9999, y: -9999 };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -90,12 +90,44 @@ const conMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 /* ---------- 2. Fotos de fondo del hero que se van alternando ---------- */
 (function fondoHero() {
-    const capas = [...document.querySelectorAll('.hero-fotos div')];
+    const contenedor = document.querySelector('.hero-fotos');
+    const capas = [...document.querySelectorAll('.hero-fotos > div')];
     if (!capas.length) return;
     // La primera ya viene en el HTML; las demás se piden recién cuando cargó la página
-    const cargar = c => { if (c.dataset.foto) { c.style.backgroundImage = `url('${c.dataset.foto}')`; delete c.dataset.foto; } };
+    const cargar = c => {
+        if (!c.dataset.fondo) return;
+        c.querySelector('.fondo').style.backgroundImage = `url('${c.dataset.fondo}')`;
+        c.querySelector('.sujeto').style.backgroundImage = `url('${c.dataset.sujeto}')`;
+        delete c.dataset.fondo; delete c.dataset.sujeto;
+    };
     requestAnimationFrame(() => capas[0].classList.add('activa'));
-    if (menosMovimiento || capas.length < 2) return;
+    if (menosMovimiento) return;
+
+    // Paralaje: el sujeto sigue al mouse y el fondo va al revés, con suavizado
+    const hero = contenedor.closest('.hero');
+    let ox = 0, oy = 0, x = 0, y = 0, corriendo = false;
+    const mover = () => {
+        x += (ox - x) * 0.06; y += (oy - y) * 0.06;
+        contenedor.style.setProperty('--px', x.toFixed(3));
+        contenedor.style.setProperty('--py', y.toFixed(3));
+        if (Math.abs(ox - x) > 0.001 || Math.abs(oy - y) > 0.001) requestAnimationFrame(mover);
+        else corriendo = false;
+    };
+    const empujar = () => { if (!corriendo) { corriendo = true; requestAnimationFrame(mover); } };
+    hero.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        const r = hero.getBoundingClientRect();
+        ox = (e.clientX - r.left) / r.width * 2 - 1;
+        oy = (e.clientY - r.top) / r.height * 2 - 1;
+        empujar();
+    });
+    hero.addEventListener('pointerleave', () => { ox = oy = 0; empujar(); });
+    // Al bajar, el fondo se queda más atrás que el sujeto
+    window.addEventListener('scroll', () => {
+        if (scrollY < innerHeight * 1.2) contenedor.style.setProperty('--sy', scrollY.toFixed(0));
+    }, { passive: true });
+
+    if (capas.length < 2) return;
     let i = 0;
     window.addEventListener('load', () => {
         cargar(capas[1]);

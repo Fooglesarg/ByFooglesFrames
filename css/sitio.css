@@ -179,24 +179,54 @@ img { max-width: 100%; display: block; }
     overflow: hidden;
     isolation: isolate;
 }
-/* Fotos de fondo que se van fundiendo (efecto Ken Burns) */
-.hero-fotos { position: absolute; inset: 0; z-index: -4; background: var(--fondo); }
-.hero-fotos div {
+/* Retratos de fondo en dos capas (fondo y sujeto, separados en Photoshop).
+   El fondo queda atrás, desenfocado; el sujeto adelante, nítido y con borde de luz.
+   Cada capa se mueve distinto con el mouse y el scroll (--px, --py, --sy desde sitio.js): eso da el volumen. */
+.hero-fotos { position: absolute; inset: 0; z-index: -4; background: #06061a; overflow: hidden; }
+.hero-fotos > div {
     position: absolute;
     inset: 0;
-    background: center / cover no-repeat;
+    z-index: 0;
     opacity: 0;
-    transform: scale(1.08);
-    transition: opacity 1.8s ease, transform 9s linear;
+    scale: 1.08;
+    transition: opacity 1.8s ease, scale 9s linear;
 }
-.hero-fotos div.activa { opacity: 0.42; transform: scale(1); }
+.hero-fotos > div.activa { opacity: 1; scale: 1; }
+.hero-fotos i {
+    position: absolute;
+    inset: -5%;
+    background: center / cover no-repeat;
+    will-change: translate;
+}
+.hero-fotos .fondo {
+    filter: blur(5px) brightness(0.36) saturate(0.85);
+    translate: calc(var(--px, 0) * -10px) calc(var(--py, 0) * -8px + var(--sy, 0) * 0.32px);
+}
+.hero-fotos .sujeto {
+    filter: brightness(0.62) drop-shadow(0 0 22px rgba(118, 104, 255, 0.5));
+    translate: calc(var(--px, 0) * 22px) calc(var(--py, 0) * 14px + var(--sy, 0) * 0.14px);
+    scale: 1;
+    transition: scale 9s linear;
+}
+.hero-fotos > div.activa .sujeto { scale: 1.045; }
 .hero-fotos::after {
     content: "";
     position: absolute;
     inset: 0;
     background:
-        radial-gradient(ellipse at center, rgba(7, 5, 13, 0.2) 0%, rgba(7, 5, 13, 0.85) 75%),
-        linear-gradient(to bottom, rgba(7, 5, 13, 0.5), transparent 30%, transparent 60%, var(--fondo));
+        radial-gradient(ellipse at center, rgba(6, 6, 26, 0.2) 0%, rgba(6, 6, 26, 0.85) 75%),
+        linear-gradient(to bottom, rgba(6, 6, 26, 0.5), transparent 30%, transparent 60%, var(--fondo));
+    z-index: 2;
+}
+/* Tinte azul-púrpura sobre las fotos: los rojos y tonos cálidos pasan a fríos */
+.hero-fotos::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(135deg, #1c2a8c 0%, #2b1f7a 50%, #4a1d8f 100%);
+    mix-blend-mode: color;
+    opacity: 0.6;
 }
 .hero-particulas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 
@@ -206,6 +236,10 @@ img { max-width: 100%; display: block; }
 .aurora span:nth-child(1) { width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(112, 36, 190, 0.75), transparent 65%); top: -25%; left: -15%; }
 .aurora span:nth-child(2) { width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(146, 64, 230, 0.65), transparent 65%); top: 10%; right: -18%; animation-delay: -6s; animation-duration: 22s; }
 .aurora span:nth-child(3) { width: 45vw; height: 45vw; background: radial-gradient(circle, rgba(186, 140, 255, 0.5), transparent 65%); bottom: -25%; left: 28%; animation-delay: -12s; }
+/* En el inicio, la aurora va hacia azul índigo y púrpura oscuro */
+.hero .aurora span:nth-child(1) { background: radial-gradient(circle, rgba(38, 50, 180, 0.75), transparent 65%); }
+.hero .aurora span:nth-child(2) { background: radial-gradient(circle, rgba(88, 40, 190, 0.65), transparent 65%); }
+.hero .aurora span:nth-child(3) { background: radial-gradient(circle, rgba(110, 110, 255, 0.45), transparent 65%); }
 @keyframes flotar {
     0%   { transform: translate(0, 0) scale(1); }
     50%  { transform: translate(6vw, 4vh) scale(1.15); }
@@ -880,5 +914,5 @@ a.chip:hover { border-color: var(--rubor); box-shadow: 0 0 18px rgba(186, 140, 2
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     .js .aparecer { opacity: 1; transform: none; filter: none; }
     .hero-particulas, .luz-cursor { display: none; }
-    .hero-fotos div:first-child { opacity: 0.42; transform: none; }
+    .hero-fotos > div:first-child { opacity: 1; scale: 1; }
 }
