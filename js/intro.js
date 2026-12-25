@@ -69,7 +69,7 @@
             '<p class="intro-marca">ByFoogles<b>Frames</b></p>' +
             '<span class="intro-linea"></span>' +
             '<span class="intro-autor">Facundo N. Delgado Ojeda · Canon R8</span>' +
-            '<span class="intro-web">byfooglesframes.com · @byfoogles.frames</span>' +
+            '<span class="intro-web">byfooglesframes.com · @byfooglesframes</span>' +
         '</div>' +
         '<button class="intro-saltar" type="button">Saltar intro ›</button>';
     document.body.insertBefore(intro, document.body.firstChild);
